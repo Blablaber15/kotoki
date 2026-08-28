@@ -1,31 +1,31 @@
-
+from collections import defaultdict
 import telebot
 from config import token
 # Задание 7 - испортируй команду defaultdict
 from logic import quiz_questions
 user_responses = {} 
 # Задание 8 - создай словарь points для сохранения количества очков пользователя
-points=[]
 bot = telebot.TeleBot(token)
+points = defaultdict(int)
 
 def send_question(chat_id):
-    bot.send_message(chat_id, quiz_questions[user_responses[chat_id]].get_text, reply_markup=quiz_questions[user_responses[chat_id]].gen_markup())
+    bot.send_message(chat_id, quiz_questions[user_responses[chat_id]].get_text(), reply_markup=quiz_questions[user_responses[chat_id]].gen_markup())
 
 @bot.callback_query_handler(func=lambda call: True)
 def callback_query(call):
-
+    chat_id = call.message.chat.id
     
     # Задание 9 - добавь очки пользователю за правильный ответ
     if call.data == "correct":
             bot.answer_callback_query(call.id, "Answer is correct")
-            points+=1
+            points[chat_id] += 1
     elif call.data == "wrong":
             bot.answer_callback_query(call.id,  "Answer is wrong")    
     # Задание 5 - реализуй счетчик вопросов
     user_responses[call.message.chat.id]+=1
     # Задание 6 - отправь пользователю сообщение с количеством его набранных очков, если он ответил на все вопросы, а иначе отправь следующий вопрос
     if user_responses[call.message.chat.id]>=len(quiz_questions):
-        bot.send_message(call.message.chat.id, "The end")
+        bot.send_message(call.message.chat.id, f"The end. Points: {points[chat_id]}")
     else:
         send_question(call.message.chat.id)
 
